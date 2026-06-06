@@ -20,7 +20,14 @@ public class DeezerRepository
                          SELECT *
                          FROM deezer_artist da
                          JOIN deezer_artist_image_link dai ON dai.artistid = da.artistid
-                         where lower(da.name) % lower(@name)";
+
+                         WHERE CASE
+                                WHEN array_length(show_trgm(lower(@name)), 1) IS NULL THEN false
+                                ELSE lower(da.name) % lower(@name)
+                            END
+
+                         ORDER BY similarity(lower(da.name), lower(@name)) DESC
+                         limit 500";
 
         await using var conn = new NpgsqlConnection(_databaseConfiguration.ConnectionString);
         await conn.OpenAsync();

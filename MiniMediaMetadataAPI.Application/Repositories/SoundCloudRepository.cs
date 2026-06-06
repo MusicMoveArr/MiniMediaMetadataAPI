@@ -20,7 +20,13 @@ public class SoundCloudRepository
         string query = @"SET LOCAL pg_trgm.similarity_threshold = 0.5;
                          SELECT * 
                          FROM soundcloud_user su
-                         where lower(su.title) % lower(@name)";
+                         WHERE CASE
+                                WHEN array_length(show_trgm(lower(@name)), 1) IS NULL THEN false
+                                ELSE lower(su.title) % lower(@name)
+                            END
+
+                         ORDER BY similarity(lower(su.title), lower(@name)) DESC
+                         limit 100";
 
         await using var conn = new NpgsqlConnection(_databaseConfiguration.ConnectionString);
         await conn.OpenAsync();

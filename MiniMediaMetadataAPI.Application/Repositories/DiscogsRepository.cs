@@ -19,7 +19,13 @@ public class DiscogsRepository
         string query = @"SET LOCAL pg_trgm.similarity_threshold = 0.5;
                          SELECT da.artistid, regexp_replace(da.name, ' \([0-9]*\)$', '' ) as name, da.realname, da.profile, da.dataquality, da.lastsynctime
                          FROM discogs_artist da
-                         where lower(da.name) % lower(@name)";
+                         WHERE CASE
+                                WHEN array_length(show_trgm(lower(@name)), 1) IS NULL THEN false
+                                ELSE lower(da.name) % lower(@name)
+                            END
+
+                         ORDER BY similarity(lower(da.name), lower(@name)) DESC
+                         limit 500";
 
         await using var conn = new NpgsqlConnection(_databaseConfiguration.ConnectionString);
         await conn.OpenAsync();

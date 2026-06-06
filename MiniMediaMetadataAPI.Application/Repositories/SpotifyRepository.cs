@@ -20,7 +20,13 @@ public class SpotifyRepository
                          SELECT * 
                          FROM spotify_artist sa
                          left join spotify_artist_image sai on sai.artistid = sa.id
-                         where lower(sa.name) % lower(@name)";
+                         WHERE CASE
+                                WHEN array_length(show_trgm(lower(@name)), 1) IS NULL THEN false
+                                ELSE lower(sa.name) % lower(@name)
+                            END
+
+                         ORDER BY similarity(lower(sa.name), lower(@name)) DESC
+                         limit 500";
 
         await using var conn = new NpgsqlConnection(_databaseConfiguration.ConnectionString);
         await conn.OpenAsync();

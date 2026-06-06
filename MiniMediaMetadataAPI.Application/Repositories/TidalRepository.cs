@@ -20,7 +20,13 @@ public class TidalRepository
                          SELECT * 
                          FROM tidal_artist ta
                          left join tidal_artist_image_link tai on tai.artistid = ta.artistid
-                         where lower(ta.name) % lower(@name)";
+                         WHERE CASE
+                                WHEN array_length(show_trgm(lower(@name)), 1) IS NULL THEN false
+                                ELSE lower(ta.name) % lower(@name)
+                            END
+
+                         ORDER BY similarity(lower(ta.name), lower(@name)) DESC
+                         limit 500";
 
         await using var conn = new NpgsqlConnection(_databaseConfiguration.ConnectionString);
         await conn.OpenAsync();

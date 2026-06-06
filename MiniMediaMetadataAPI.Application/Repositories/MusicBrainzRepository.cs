@@ -17,11 +17,15 @@ public class MusicBrainzRepository
     public async Task<List<MusicBrainzArtistModel>?> SearchArtistAsync(string name, int offset)
     {
         string query = @"SET LOCAL pg_trgm.similarity_threshold = 0.5;
-                         SELECT * 
-                         FROM MusicBrainz_Artist 
-                         where 
-                            lower(name) % lower(@name)
-                            or lower(sortname) % lower(@name)";
+                         SELECT ma.* 
+                         FROM MusicBrainz_Artist ma
+                         WHERE CASE
+                                WHEN array_length(show_trgm(lower(@name)), 1) IS NULL THEN false
+                                ELSE lower(ma.name) % lower(@name) 
+                                    or lower(ma.sortname) % lower(@name) 
+                            end
+                         ORDER BY similarity(lower(ma.name), lower(@name)) DESC
+                         limit 100";
 
         await using var conn = new NpgsqlConnection(_databaseConfiguration.ConnectionString);
         await conn.OpenAsync();
