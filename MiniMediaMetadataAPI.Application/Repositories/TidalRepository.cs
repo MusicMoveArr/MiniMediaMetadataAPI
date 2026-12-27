@@ -299,7 +299,7 @@ public class TidalRepository
                                 tt.VolumeNumber,
                                 tt.TrackNumber,
                                 tt.Version,
-                                tte.*,
+                                'https://tidal.com/browse/track/' || tt.TrackId AS Href, --idal track external link
                                 album.albumid,
                                 album.artistid,
                                 album.title,
@@ -321,7 +321,6 @@ public class TidalRepository
                          join tidal_track_artist tta on tta.trackid = tt.trackid
                          join tidal_artist ta on ta.artistid = tta.artistid
                          
-                         join tidal_track_external_link tte on tte.trackid = tt.trackid
                          join tidal_album_external_link tae on tae.AlbumId = album.albumid
                          
                          where lower(tt.Title || ' ' || tt.version) % lower(@trackName)";
@@ -380,7 +379,7 @@ public class TidalRepository
                     }
                     return track;
                 },
-                splitOn: "trackid,trackid,albumid,albumid,ArtistId",
+                splitOn: "trackid,Href,albumid,albumid,ArtistId",
                 param: new
                 {
                     trackName,
@@ -440,7 +439,7 @@ public class TidalRepository
                                 tt.VolumeNumber,
                                 tt.TrackNumber,
                                 tt.Version,
-                                tte.*,
+                                'https://tidal.com/browse/track/' || tt.TrackId AS Href,
                                 album.albumid,
                                 album.artistid,
                                 album.title,
@@ -462,7 +461,6 @@ public class TidalRepository
                          join tidal_track_artist tta on tta.trackid = tt.trackid
                          join tidal_artist ta on ta.artistid = tta.artistid
                          
-                         join tidal_track_external_link tte on tte.trackid = tt.trackid
                          join tidal_album_external_link tae on tae.AlbumId = album.albumid
                          
                          where tt.TrackId = @trackId";
@@ -521,7 +519,7 @@ public class TidalRepository
                     }
                     return track;
                 },
-                splitOn: "trackid,trackid,albumid,albumid,ArtistId",
+                splitOn: "trackid,Href,albumid,albumid,ArtistId",
                 param: new
                 {
                     trackId
